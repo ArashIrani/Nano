@@ -478,6 +478,19 @@ mod tests {
     }
 
     #[test]
+    fn locale_webview_lama_tetap_terjaga() {
+        assert_eq!(legacy_webview_locale(0), "en-US");
+        assert_eq!(legacy_webview_locale(1), "id-ID");
+        assert_eq!(legacy_webview_locale(2), "es-ES");
+        assert_eq!(legacy_webview_locale(3), "zh-CN");
+        assert_eq!(legacy_webview_locale(4), "ar-AE");
+        assert_eq!(legacy_webview_locale(99), "en-US");
+        let old: Settings = serde_json::from_str(r#"{"lang":4}"#).unwrap();
+        assert_eq!(old.webview_lang, "");
+        assert_eq!(legacy_webview_locale(old.lang), "ar-AE");
+    }
+
+    #[test]
     fn alamat_dns() {
         assert_eq!(doh_url(" 1.1.1.1 ").as_deref(), Some("https://1.1.1.1/dns-query"));
         assert_eq!(doh_url("https://dns.nextdns.io/abc12").as_deref(), Some("https://dns.nextdns.io/abc12"));
