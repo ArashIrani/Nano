@@ -595,12 +595,13 @@ fn map_key(vk: u16, ctrl: bool, shift: bool, alt: bool) -> Option<Cmd> {
 
 impl App {
     pub fn new(hwnd: HWND, edit: HWND, popup: HWND, menu: HWND, dir: PathBuf, private: bool, dpi: u32) -> Self {
+        let had_settings = dir.join("pengaturan.json").is_file();
         let mut set: Settings = load(&dir, "pengaturan.json").unwrap_or_default();
         // Versi lama memakai locale UI juga untuk WebView2. Simpan locale mesin secara
         // terpisah sebelum perubahan daftar bahasa UI agar perilaku halaman web tetap sama.
         if set.webview_lang.is_empty() {
             set.webview_lang = store::legacy_webview_locale(set.lang).to_string();
-            if !private {
+            if !private && had_settings {
                 let _ = store::save(&dir, "pengaturan.json", &set);
             }
         }
