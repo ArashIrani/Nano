@@ -123,7 +123,7 @@ pub fn why_failed(code: i32) -> Option<(&'static str, &'static str)> {
 
 /// `grab`: id ekstensi yang boleh mengambil suara tab, atau kosong. Mesinnya hanya menerima satu.
 /// `lean`: jangan simpan cache web ke disk.
-pub fn create_env(dir: &Path, dns: &str, grab: &str, lean: bool) -> Res<()> {
+pub fn create_env(dir: &Path, dns: &str, grab: &str, lean: bool, webview_lang: &str) -> Res<()> {
     if write_dns(&dir.join("mesin").join("EBWebView"), dns) {
         DNS_ON.with(|d| *d.borrow_mut() = dns.into());
     }
@@ -144,7 +144,7 @@ pub fn create_env(dir: &Path, dns: &str, grab: &str, lean: bool) -> Res<()> {
             args.push_str(&format!(" --allowlisted-extension-id={grab}"));
         }
         opts.set_additional_browser_arguments(args);
-        opts.set_language(crate::lang::code().into());
+        opts.set_language(webview_lang.into());
         opts.set_scroll_bar_style(COREWEBVIEW2_SCROLLBAR_STYLE_FLUENT_OVERLAY);
         opts.set_are_browser_extensions_enabled(true);
         let opts: ICoreWebView2EnvironmentOptions = opts.into();
