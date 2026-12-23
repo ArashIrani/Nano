@@ -39,6 +39,9 @@ pub struct Settings {
     pub burn_min: u64,
     /// Urutan di `lang::LANGS`; 0 = Inggris.
     pub lang: usize,
+    /// Locale mandiri untuk WebView2; kosong hanya pada berkas lama sebelum migrasi.
+    #[serde(default)]
+    pub webview_lang: String,
     /// Urutan di `ui::DNS`, dan alamat DoH ketikan sendiri.
     pub dns: usize,
     pub dns_own: String,
@@ -60,6 +63,17 @@ pub struct Settings {
     pub drive_sync: bool,
 }
 
+/// Locale WebView2 pada berkas pengaturan versi lama, sebelum locale mesin dipisahkan dari UI.
+pub fn legacy_webview_locale(lang: usize) -> &'static str {
+    match lang {
+        1 => "id-ID",
+        2 => "es-ES",
+        3 => "zh-CN",
+        4 => "ar-AE",
+        _ => "en-US",
+    }
+}
+
 impl Default for Settings {
     fn default() -> Self {
         Self {
@@ -77,6 +91,7 @@ impl Default for Settings {
             mem_limit: 800,
             burn_min: 10,
             lang: 0,
+            webview_lang: String::new(),
             dns: 0,
             dns_own: String::new(),
             updates: true,
