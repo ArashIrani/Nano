@@ -596,6 +596,14 @@ fn map_key(vk: u16, ctrl: bool, shift: bool, alt: bool) -> Option<Cmd> {
 impl App {
     pub fn new(hwnd: HWND, edit: HWND, popup: HWND, menu: HWND, dir: PathBuf, private: bool, dpi: u32) -> Self {
         let mut set: Settings = load(&dir, "pengaturan.json").unwrap_or_default();
+        // Versi lama memakai locale UI juga untuk WebView2. Simpan locale mesin secara
+        // terpisah sebelum perubahan daftar bahasa UI agar perilaku halaman web tetap sama.
+        if set.webview_lang.is_empty() {
+            set.webview_lang = store::legacy_webview_locale(set.lang).to_string();
+            if !private {
+                let _ = store::save(&dir, "pengaturan.json", &set);
+            }
+        }
         set.sleep_secs = set.sleep_secs.clamp(5, 3600);
         set.burn_min = set.burn_min.clamp(1, 240);
         set.engine = set.engine.min(ENGINES.len() - 1);
@@ -997,7 +1005,7 @@ impl App {
         if want != used {
             Self::store(&self.dir, &mut self.save_warned, &mut self.modals, "setelan-mesin.json", &want);
         }
-        engine::create_env(&self.dir, &self.dns_url(), &self.grab, self.lean)
+        engine::create_env(&self.dir, &self.dns_url(), &self.grab, self.lean, &self.set.webview_lang)
     }
 
     // ---- pembaruan ----
