@@ -403,7 +403,10 @@ impl Canvas {
         let mut r = rect(0, 0, w, 0);
         unsafe {
             SelectObject(self.dc, font.0.into());
-            DrawTextW(self.dc, &mut buf, &mut r, DT_CALCRECT | DT_WORDBREAK | DT_NOPREFIX);
+            // اندازه‌گیری ارتفاع باید همان جهت و تراز رسم نهایی را به‌کار ببرد؛
+            // وگرنه شکست سطرهای عربی/فارسی با ارتفاع محاسبه‌شده یکسان نخواهد بود.
+            let side = if reading(s) == DT_LEFT { DT_LEFT } else { DT_RIGHT | DT_RTLREADING };
+            DrawTextW(self.dc, &mut buf, &mut r, side | DT_CALCRECT | DT_WORDBREAK | DT_NOPREFIX);
         }
         r.bottom
     }
