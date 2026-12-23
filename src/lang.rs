@@ -17,9 +17,13 @@ pub fn code() -> &'static str {
     LANGS[LANG.load(Ordering::Relaxed)].1
 }
 
-/// Bahasa yang teksnya ditulis dari kanan ke kiri. Tata letaknya tetap sama dengan bahasa lain.
+/// Bahasa yang teksnya ditulis dari kanan ke kiri.
 pub fn rtl() -> bool {
-    code().starts_with("ar")
+    is_rtl_code(code())
+}
+
+fn is_rtl_code(code: &str) -> bool {
+    code.starts_with("ar") || code.starts_with("fa")
 }
 
 fn table() -> &'static HashMap<&'static str, [&'static str; 5]> {
@@ -59,6 +63,13 @@ pub fn trf(s: &str, args: &[&dyn std::fmt::Display]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn arah_teks_bahasa() {
+        assert!(is_rtl_code("ar-AE"));
+        assert!(is_rtl_code("fa-IR"));
+        assert!(!is_rtl_code("en-US"));
+    }
 
     #[test]
     fn kamus_lengkap() {
